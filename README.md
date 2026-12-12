@@ -44,6 +44,8 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 - **Grounding size** - the longest side the text encoder sees each picture at, and the pictures shown with the negative prompt too
 - Saved in the generation info and restored by **PNG Info → Send to**
 
+Full version history: [Changelog](https://github.com/eduardoabreu81/krea2-edit-forge-neo/wiki/Changelog) on the wiki.
+
 ---
 
 ## 🎯 Features

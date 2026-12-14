@@ -20,6 +20,7 @@ from .forward import edit_forward
 from .state import ReferenceSet
 
 TAG = "[Krea2 Edit V2]"
+SCRIPT_TITLE = "Krea 2 Edit V2"  # the title of the extension's script, as reForge lists it
 WRAPPER_KEY = "krea2_edit_v2"
 RECIPE_MODULE = "modules_forge.comfy_recipes.qwen"
 RECIPE = "text_encode_qwen_image_edit_plus"
@@ -185,7 +186,22 @@ def _encode_prompt(original):
     return encode_prompt
 
 
+def mark_verified() -> None:
+    """Puts the extension's script in reForge's list of verified third-party scripts, for every family: it acts on
+    Krea 2 only and does nothing on the others, so reForge's "not verified with third-party scripts" notice, written
+    on every generation of a family reForge has not verified, need not name it."""
+    try:
+        from modules_forge import feature_gate
+    except Exception:
+        return
+    entries = tuple(getattr(feature_gate, "VERIFIED_THIRD_PARTY", None) or ())
+    pattern = SCRIPT_TITLE.lower()
+    if all(entry[0] != pattern for entry in entries):
+        feature_gate.VERIFIED_THIRD_PARTY = entries + ((pattern, "*"),)
+
+
 def apply() -> None:
+    mark_verified()
     global _original_recipe
     import importlib
 

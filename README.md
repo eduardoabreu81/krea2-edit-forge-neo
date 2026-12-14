@@ -26,6 +26,7 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
@@ -98,6 +99,16 @@ Forge Neo runs Krea 2 edit LoRAs by itself: with **Settings → Stable Diffusion
 - Checks your Forge Neo at startup and stays disabled if something it needs is missing
 - With the accordion closed, or with another model, Forge Neo's own path runs untouched
 - With every control at its neutral value (boosts 1, aligned), the model gets exactly what Forge Neo's own edit gives it, apart from the fit and grounding
+
+---
+
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), which loads Krea 2 itself on ComfyUI's code. There the extension adds only what reForge lacks, without changing any reForge file:
+
+- **The pictures** go in reForge's own **Reference images** field (up to three); the last one is the subject
+- **Every V2 control** - boosts, placement, fit and grounding; the edit runs with the geometry the V2 LoRAs were trained on (text, references, result), instead of reForge's own reference order
+- No **[Krea2] Enable Reference** setting to turn on: reForge has none
 
 ---
 

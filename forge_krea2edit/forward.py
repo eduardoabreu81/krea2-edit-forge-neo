@@ -20,11 +20,15 @@ def _forge():
 
 
 def edit_forward(m, x, timesteps, context, transformer_options, references: ReferenceSet, exact: bool,
-                 options: Options):
+                 options: Options, helpers=None, unpack=None):
     """m is Forge's SingleStreamDiT (LoRA-patched), x the noisy result latent (B, C, 1, H, W), context the 12-layer
     Qwen3-VL conditioning. exact: the references were prepared for this result size (else they are resized to it,
-    as Forge does, which also drops the fit mode's own grid)."""
-    adaptive_resize, timestep_embedding, pad_to_patch_size = _forge()
+    as Forge does, which also drops the fit mode's own grid).
+    helpers: (adaptive_resize, timestep_embedding, pad_to_patch_size) of the WebUI, Forge Neo's by default; unpack:
+    turns the conditioning into the text fusion's input when the DiT does it in its own forward (ComfyUI's, on reForge)."""
+    adaptive_resize, timestep_embedding, pad_to_patch_size = helpers or _forge()
+    if unpack is not None:
+        context = unpack(context)
 
     x = x.squeeze(2)
     bs, _, H_orig, W_orig = x.shape

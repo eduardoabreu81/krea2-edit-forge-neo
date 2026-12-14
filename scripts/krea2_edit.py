@@ -10,27 +10,42 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 ENABLED = False
+HOST = "Forge Neo"
 
 try:
-    from forge_krea2edit import compat
+    from forge_krea2edit import reforge
 
-    _problems = compat.check()
-    if _problems:
-        compat.report(_problems)
-    elif (_native := compat.native_support()) is not None:
-        compat.report_native(_native)
+    # reForge (Panchovix) runs Krea 2 on ComfyUI's own code; Forge Neo on its backend. The geometry and the edit
+    # forward are the same; the glue is forge_krea2edit/reforge.py or forge_krea2edit/patches.py (+ engine.py).
+    if reforge.available():
+        HOST = "reForge"
+        _problems = reforge.check()
+        if _problems:
+            reforge.report(_problems)
+        else:
+            reforge.apply()
+            ENABLED = True
     else:
-        from forge_krea2edit import patches
+        from forge_krea2edit import compat
 
-        patches.apply()
-        ENABLED = True
+        _problems = compat.check()
+        if _problems:
+            compat.report(_problems)
+        elif (_native := compat.native_support()) is not None:
+            compat.report_native(_native)
+        else:
+            from forge_krea2edit import patches
+
+            patches.apply()
+            ENABLED = True
 except Exception:
-    print("[Krea2 Edit V2] failed to enable, Forge Neo is unchanged:")
+    print(f"[Krea2 Edit V2] failed to enable, {HOST} is unchanged:")
     traceback.print_exc()
+
+REFORGE = HOST == "reForge"
 
 if ENABLED:
     import gradio as gr
-    from backend.diffusion_engine.krea import Krea2
     from modules import scripts
     from modules.shared import opts
     from modules.ui_components import FormRow, InputAccordion
@@ -39,15 +54,26 @@ if ENABLED:
     from forge_krea2edit.geometry import ALIGNED, FIT, FIT_MODES, POSITIONS
     from forge_krea2edit.state import Options
 
+    if not REFORGE:
+        from backend.diffusion_engine.krea import Krea2
+
     KEY = "Krea2 Edit V2"
     DEFAULTS = Options()
 
-    INFO = """
-    Controls of the <b>Krea 2 Identity Edit V2</b> and <b>General Edit V2</b> LoRAs, on top of Forge Neo's own Krea 2
-    edit: turn on <i>Settings → Stable Diffusion → [Krea2] Enable Reference</i> and load one of the LoRAs.<br>
-    The pictures to edit are img2img's picture, then ImageStitch's, in that order; the <b>last</b> one is the
-    <b>subject</b> (the only picture when there is one), the ones before it the <b>scene</b>.
-    """
+    if REFORGE:
+        INFO = """
+        Controls of the <b>Krea 2 Identity Edit V2</b> and <b>General Edit V2</b> LoRAs, on top of reForge's own Krea 2
+        edit: put the pictures in <i>Reference images</i> and load one of the LoRAs.<br>
+        The <b>last</b> reference picture is the <b>subject</b> (the only picture when there is one), the ones before
+        it the <b>scene</b>.
+        """
+    else:
+        INFO = """
+        Controls of the <b>Krea 2 Identity Edit V2</b> and <b>General Edit V2</b> LoRAs, on top of Forge Neo's own Krea 2
+        edit: turn on <i>Settings → Stable Diffusion → [Krea2] Enable Reference</i> and load one of the LoRAs.<br>
+        The pictures to edit are img2img's picture, then ImageStitch's, in that order; the <b>last</b> one is the
+        <b>subject</b> (the only picture when there is one), the ones before it the <b>scene</b>.
+        """
 
     def stitched(p) -> bool:
         """Whether ImageStitch adds pictures to p."""
@@ -132,6 +158,16 @@ if ENABLED:
 
         def process(self, p, enabled, subject_boost, subject_position, scene_boost, scene_position, fit_mode,
                     grounding_px, ground_negative, *args):
+            if REFORGE:
+                options = None
+                if enabled and reforge.is_krea2(p.sd_model):
+                    options = Options(float(subject_boost), str(subject_position), float(scene_boost),
+                                      str(scene_position), str(fit_mode), int(grounding_px), bool(ground_negative))
+                state.start(options)
+                reforge.start(p)
+                if options is not None:
+                    p.extra_generation_params.update(infotext(options))
+                return
             options = None
             if enabled and isinstance(p.sd_model, Krea2):
                 if not getattr(opts, "krea2_do_reference", False):
@@ -146,6 +182,14 @@ if ENABLED:
             if options is not None:
                 p.extra_generation_params.update(infotext(options))
 
+        def process_before_every_sampling(self, p, *args, **kwargs):
+            # reForge: the Krea 2 DiT goes through the V2 forward wrapper for this generation (the hires pass samples
+            # with the same unet); Forge Neo's class hook needs nothing here
+            if REFORGE and state.options is not None and reforge.is_krea2(p.sd_model):
+                p.sd_model.forge_objects.unet = reforge.patch_unet(p.sd_model.forge_objects.unet)
+
         def postprocess(self, p, processed, *args):
             # nothing outside a generation goes through the V2 path; the reference sets stay for a cached conditioning
             state.options = None
+            if REFORGE:
+                reforge.finish()

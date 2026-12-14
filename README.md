@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40.0-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.1.0-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -36,14 +36,12 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 
 ## 🆕 What's New
 
-### v0.1.0 - First Release
+### v0.2.0 - Runs On reForge
 
-- **Krea 2 Edit V2 accordion** in txt2img and img2img
-- **Subject and scene boost** - how hard the result follows each picture (upstream's `ref_boost` / `ref_boost_a`)
-- **Placement** - aligned, beside or bag of features, for the subject and for the scene (`ref_position` / `ref_position_a`)
-- **Fit** - pictures of other proportions are fitted in pixels, the way the V2 LoRAs were trained, instead of resized as latents
-- **Grounding size** - the longest side the text encoder sees each picture at, and the pictures shown with the negative prompt too
-- Saved in the generation info and restored by **PNG Info → Send to**
+- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), which loads Krea 2 on ComfyUI's code; the extension adds only what reForge lacks and changes no reForge file
+- **Pictures in reForge's Reference images field** - up to three; the last one is the subject
+- **Every V2 control** - boosts, placement, fit and grounding, with the layout the V2 LoRAs were trained on (text, references, result) instead of reForge's own reference order
+- **Forge Neo unchanged** - edits work as in v0.1.0
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/krea2-edit-forge-neo/wiki/Changelog) on the wiki.
 

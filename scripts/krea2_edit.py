@@ -50,11 +50,12 @@ if ENABLED:
     from modules.shared import opts
     from modules.ui_components import FormRow, InputAccordion
 
-    from forge_krea2edit import __version__, state
+    from forge_krea2edit import __version__, edit_noise, state
     from forge_krea2edit.geometry import ALIGNED, FIT, FIT_MODES, POSITIONS
     from forge_krea2edit.state import Options
 
     if not REFORGE:
+        from backend.args import dynamic_args
         from backend.diffusion_engine.krea import Krea2
 
     KEY = "Krea2 Edit V2"
@@ -184,9 +185,15 @@ if ENABLED:
 
         def process_before_every_sampling(self, p, *args, **kwargs):
             # reForge: the Krea 2 DiT goes through the V2 forward wrapper for this generation (the hires pass samples
-            # with the same unet); Forge Neo's class hook needs nothing here
-            if REFORGE and state.options is not None and reforge.is_krea2(p.sd_model):
-                p.sd_model.forge_objects.unet = reforge.patch_unet(p.sd_model.forge_objects.unet)
+            # with the same unet); Forge Neo's class hook needs only an edit's noise shuffled (edit_noise.py)
+            if state.options is None:
+                return
+            if REFORGE:
+                if reforge.is_krea2(p.sd_model):
+                    p.sd_model.forge_objects.unet = reforge.patch_unet(p.sd_model.forge_objects.unet)
+            elif (noise := kwargs.get("noise")) is not None:
+                references, _ = state.lookup(tuple(noise.shape[-2:]), dynamic_args.ref_latents)
+                edit_noise.shuffle_pass(p, noise, edit_noise.pictures_key(state.pictures) if references else 0)
 
         def postprocess(self, p, processed, *args):
             # nothing outside a generation goes through the V2 path; the reference sets stay for a cached conditioning

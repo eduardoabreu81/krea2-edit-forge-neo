@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.2.1-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.2.2-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -36,6 +36,11 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 ---
 
 ## 🆕 What's New
+
+### v0.2.2 - Edits With Any Seed
+
+- **Cleaner edits with the seed that made the picture** - editing a picture with the seed and size that made it left traces of what was to change (a silver jacket turned green kept pink, purple and blue patches) and a slightly harsher picture. Any seed works now, on Forge Neo and on reForge. Edits with the same seed and settings as before come out different; text-to-image pictures stay the same, pixel for pixel
+- **With the accordion open** - the fix is part of the extension's own edit. With the accordion closed, the edit is Forge's and comes out as before
 
 ### v0.2.1 - Quiet On reForge
 
@@ -97,12 +102,21 @@ Forge Neo runs Krea 2 edit LoRAs by itself: with **Settings → Stable Diffusion
 - The text encoder (Qwen3-VL) reads the instruction together with each picture; **Grounding size** caps the longest side it sees, 768 by default (the LoRAs trained with 384 to 768); 0 shows the picture as it is
 - **Ground the negative prompt** shows the pictures with the negative prompt too, as the LoRA's author recommends above CFG 1; at CFG 1 Forge Neo skips the negative prompt anyway
 
+### 🎲 Any Seed
+
+<p align="center"><img src=".github/images/edit-any-seed.jpg" alt="A shiny silver bomber jacket; the edit to green before, with orange, blue and white patches of the old jacket; and the same edit now, green as with any other seed" width="900"></p>
+<p align="center"><sub>"Change her silver bomber jacket to a bright emerald green bomber jacket. Keep everything else exactly the same." - Krea 2 Turbo with the General Edit V2, 8 steps, subject boost 4, a detail of the pictures at 1.5x</sub></p>
+
+- **Any seed works**, also the one that made the picture. With the same seed and size, an edit used to start from the very noise its picture grew from, and traces of the old look stayed in what was to change
+- The extension now shuffles the noise of every edit; the same seed and pictures still give the same edit
+- Only with the accordion open: with it closed, Forge's own edit runs as it is
+
 ### 🛡️ Safe by Design
 
 - Changes no Forge Neo file - remove the extension and everything is as it was
 - Checks your Forge Neo at startup and stays disabled if something it needs is missing
 - With the accordion closed, or with another model, Forge Neo's own path runs untouched
-- With every control at its neutral value (boosts 1, aligned), the model gets exactly what Forge Neo's own edit gives it, apart from the fit and grounding
+- With every control at its neutral value (boosts 1, aligned), the model gets exactly what Forge Neo's own edit gives it, apart from the fit, the grounding and the shuffled noise
 
 ---
 

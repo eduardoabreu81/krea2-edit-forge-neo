@@ -7,7 +7,8 @@
 #   * the recipe fits each picture in pixels to the result's size before the VAE and shows it to Qwen3-VL at the
 #     grounding size, also for the negative prompt when asked (encode_prompt marks the positive phase);
 #   * a DIFFUSION_MODEL wrapper on a clone of the unet patcher runs upstream's edit forward (text, references at frames
-#     1..N, result at frame 0, one timestep) with the placements and boosts - the geometry the V2 LoRAs trained on.
+#     1..N, result at frame 0, one timestep) with the placements and boosts - the geometry the V2 LoRAs trained on;
+#   * the edit's noise is shuffled by its pictures, so the seed that made a picture can edit it (edit_noise.py).
 # Everything else runs reForge's own code. Imports of reForge and comfy stay inside functions.
 
 import math
@@ -15,7 +16,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from . import geometry, state
+from . import edit_noise, geometry, state
 from .forward import edit_forward
 from .state import ReferenceSet
 
@@ -42,7 +43,8 @@ DIT_METHODS = ("forward", "_unpack_context", "process_img")
 
 _original_recipe = None
 _phase = {"negative": False}  # False while encode_prompt runs (the positive prompt), True after it (the negative)
-_generation = {"p": None, "token": None}  # the running generation and the token its reference sets belong to
+# the running generation, the token its reference sets belong to, and what its noise is shuffled by (its pictures)
+_generation = {"p": None, "token": None, "edit_key": 0}
 
 
 def available() -> bool:
@@ -104,12 +106,14 @@ def start(p) -> None:
     _generation["p"] = p
     # a new, non-empty list: state.lookup reads an empty owner as "no references"
     _generation["token"] = [id(p)] if state.options is not None else None
+    _generation["edit_key"] = 0
     _phase["negative"] = False
 
 
 def finish() -> None:
     _generation["p"] = None
     _generation["token"] = None
+    _generation["edit_key"] = 0
 
 
 # --- conditioning -------------------------------------------------------------------------------------------------
@@ -163,6 +167,7 @@ def edit_plus(clip, prompt, vae=None, image1=None, image2=None, image3=None, ima
     conditioning = clip.encode_from_tokens_scheduled(tokens)
 
     if not negative and pictures and vae is not None:
+        _generation["edit_key"] = edit_noise.pictures_key(pictures)
         lat_h, lat_w = target
         if not state.sets or state.owner is not token or target not in state.sets:
             with torch.inference_mode():
@@ -217,6 +222,7 @@ def apply() -> None:
         _original_recipe = current._krea2_edit_original
     if getattr(prompt_route.encode_prompt, "_krea2_edit_original", None) is None:
         prompt_route.encode_prompt = _encode_prompt(prompt_route.encode_prompt)
+    edit_noise.hook_comfy(lambda: _generation["edit_key"])
     print(f"{TAG} enabled: Krea 2 edits get the V2 reference controls (txt2img / img2img accordion)")
 
 

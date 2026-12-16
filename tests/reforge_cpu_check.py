@@ -19,7 +19,7 @@ import comfy.sample  # noqa: E402
 import comfy.supported_models  # noqa: E402
 from modules_forge.unet_patcher import UnetPatcher  # noqa: E402
 
-from forge_krea2edit import forward as fwd, geometry, reforge, state  # noqa: E402
+from forge_krea2edit import edit_noise, forward as fwd, geometry, reforge, state  # noqa: E402
 from forge_krea2edit.state import Options, ReferenceSet  # noqa: E402
 
 ok = True
@@ -131,7 +131,23 @@ class FakeVae:
         return torch.zeros(1, 16, 1, pixels.shape[1] // 8, pixels.shape[2] // 8)
 
 
+import comfy.k_diffusion.sampling  # noqa: E402
+
+LATENT = torch.zeros(1, 16, 1, 48, 64)
+PLAIN_NOISE = comfy.sample.prepare_noise(LATENT, 42)
+PLAIN_DRAW = comfy.k_diffusion.sampling.default_noise_sampler(LATENT, seed=42)(1.0, 0.5)
 reforge.apply()
+later = comfy.sample.prepare_noise
+comfy.sample.prepare_noise = lambda *a, **k: later(*a, **k)  # another extension, before the UI reloads
+reforge.apply()
+
+
+def noise_of(key):
+    """Whether reForge's noise is the seed's own, shuffled once by key: the starting one and an ancestral sampler's."""
+    draw = comfy.k_diffusion.sampling.default_noise_sampler(LATENT, seed=42)(1.0, 0.5)
+    return torch.equal(comfy.sample.prepare_noise(LATENT, 42), edit_noise.shuffle(PLAIN_NOISE, key)) and torch.equal(draw, edit_noise.shuffle(PLAIN_DRAW, key))
+
+
 from modules_forge.comfy_recipes import qwen  # noqa: E402
 from modules_forge import prompt_route  # noqa: E402
 
@@ -144,7 +160,11 @@ reforge.start(big_p)
 portrait = torch.rand(1, 1536, 1024, 3)
 vae = FakeVae()
 reforge._phase["negative"] = False
-cond = reforge.edit_plus(FakeClip(), "put her in the room", vae=vae, image1=torch.rand(1, 1024, 1024, 3), image2=portrait)
+check("noise: the seed's own before an edit", noise_of(0))
+room = torch.rand(1, 1024, 1024, 3)
+cond = reforge.edit_plus(FakeClip(), "put her in the room", vae=vae, image1=room, image2=portrait)
+key = edit_noise.pictures_key([room, portrait])
+check("an edit's noise is shuffled once by its pictures, after a UI reload too", key != 0 and noise_of(key))
 check("grounding caps the longest side at 768", seen[-1]["images"] == [(768, 768), (768, 512)], str(seen[-1]["images"]))
 check("references fitted to the result before the VAE", vae.sizes == [(1024, 1024), (1024, 672)], str(vae.sizes))
 ref_set, exact = state.lookup((128, 128), reforge._generation["token"])
@@ -152,6 +172,7 @@ check("reference set stored for the result size", ref_set is not None and exact 
 check("reference latents on the conditioning", "reference_latents" in cond[0][1])
 reforge._phase["negative"] = True
 reforge.edit_plus(FakeClip(), "blurry", vae=vae, image1=torch.rand(1, 1024, 1024, 3), image2=portrait)
+check("the negative prompt leaves the noise as it is", noise_of(key))
 check("negative without grounding: plain text", seen[-1]["images"] == [] and not seen[-1]["template"])
 state.options = Options(ground_negative=True)
 reforge.edit_plus(FakeClip(), "blurry", vae=vae, image1=torch.rand(1, 1024, 1024, 3), image2=portrait)
@@ -167,7 +188,7 @@ reforge.start(big_p)
 called = {}
 reforge._original_recipe, keep = (lambda clip, prompt, **k: called.setdefault("orig", k) or [[0, {}]]), reforge._original_recipe
 reforge.edit_plus(FakeClip(), "x", vae=vae, image1=portrait)
-check("off: reForge's own recipe runs", "orig" in called)
+check("off: reForge's own recipe runs, with the seed's own noise", "orig" in called and noise_of(0))
 reforge._original_recipe = keep
 
 print("\nRESULT:", "ALL PASS" if ok else "SOME FAILED")

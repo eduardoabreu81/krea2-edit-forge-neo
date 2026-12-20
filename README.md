@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.2.2-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.2.3-brightgreen)](https://github.com/eduardoabreu81/krea2-edit-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -37,21 +37,9 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 
 ## 🆕 What's New
 
-### v0.2.2 - Edits With Any Seed
+### v0.2.3 - Off reForge's Verified List
 
-- **Cleaner edits with the seed that made the picture** - editing a picture with the seed and size that made it left traces of what was to change (a silver jacket turned green kept pink, purple and blue patches) and a slightly harsher picture. Any seed works now, on Forge Neo and on reForge. Edits with the same seed and settings as before come out different; text-to-image pictures stay the same, pixel for pixel
-- **With the accordion open** - the fix is part of the extension's own edit. With the accordion closed, the edit is Forge's and comes out as before
-
-### v0.2.1 - Quiet On reForge
-
-- **Forge Neo unchanged** - the same pictures as v0.2.0, pixel for pixel
-
-### v0.2.0 - Runs On reForge
-
-- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), which loads Krea 2 on ComfyUI's code; the extension adds only what reForge lacks and changes no reForge file
-- **Pictures in reForge's Reference images field** - up to three; the last one is the subject
-- **Every V2 control** - boosts, placement, fit and grounding, with the layout the V2 LoRAs were trained on (text, references, result) instead of reForge's own reference order
-- **Forge Neo unchanged** - edits work as in v0.1.0
+- **Off reForge's list of verified scripts** - the extension no longer adds itself to it, so reForge decides which scripts it has verified. reForge's notice about scripts not verified with a model family may name this extension again
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/krea2-edit-forge-neo/wiki/Changelog) on the wiki.
 

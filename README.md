@@ -44,7 +44,6 @@ The controls of the **[Krea 2 Identity Edit V2 and General Edit V2](https://hugg
 
 ### v0.2.1 - Quiet On reForge
 
-- **No "not verified" notice on reForge** - reForge lists the extension among its verified third-party scripts, so the "is not verified with third-party scripts" notice it writes on every generation of other families no longer names it
 - **Forge Neo unchanged** - the same pictures as v0.2.0, pixel for pixel
 
 ### v0.2.0 - Runs On reForge
